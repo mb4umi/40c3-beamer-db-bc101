@@ -47,111 +47,65 @@
   ];
   const screen = document.getElementById("screen");
   const center = document.getElementById("center");
-  const text = document.getElementById("word");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const star = document.getElementById("star");
-  const glyphs = ["·", "✢", "✳", "✶", "✻", "✽"];
-  // Gleicher optischer Mittelpunkt für alle sechs Zeichen der eingebetteten Schrift.
-  const scale = [1,.54,.67,.78,.94,1.08];
-  const shift = [.158,.086,.107,.136,.115,.127];
-  function drawStar(i) {
-    if (star.textContent===glyphs[i]) return;
-    star.textContent=glyphs[i];
-    star.style.transform="translateY("+shift[i]+"em) scale("+scale[i]+")";
-  }
-  let pulse = 0, last = performance.now(), start = 0, lit = -100, letters = [];
-  function animate() {
-    const now = performance.now();
-    const delta = now-last;
-    last=now;
-    if (paused || document.hidden || !begun) return;
-    if (motion.matches) {
-      drawStar(4);
-      if (lit!==-100) letters.forEach(letter=>letter.classList.remove("shine"));
-      lit=-100;
-      return;
-    }
-    pulse+=delta;
-    const phase = Math.PI * (pulse%2000) / 1000;
-    const i = Math.round((glyphs.length-1) * (1-Math.cos(phase)) / 2);
-    drawStar(i);
-    if (screen.classList.contains("typing")) return;
-    const lead = Math.floor((pulse-start)/50) % (letters.length+20) - 10;
-    if (lead===lit) return;
-    lit=lead;
-    letters.forEach((letter,j)=>letter.classList.toggle("shine",Math.abs(j-lead)<=1));
-  }
-  setInterval(animate,25);
+  const line = document.getElementById("line");
+  const pattern = document.getElementById("word-template");
+  let pos = 0, speed = 4000, timer, paused = false;
   const collection = [];
-  let pos = 0, speed = 4000, timer, keystroke, paused = false, begun = false;
-  function deal(first) {
+
+  function deal() {
     const stack = terms.slice();
     for (let i=stack.length-1;i>0;i--) {
       const j = Math.floor(Math.random()*(i+1));
       [stack[i],stack[j]]=[stack[j],stack[i]];
     }
-    const pick = first ? stack.indexOf("Discombobulating")
-                       : (stack[0]===collection[collection.length-1]?1:0);
+    const pick = !collection.length ? stack.indexOf("Discombobulating")
+                  : (stack[0]===collection[collection.length-1] ? 1 : 0);
     [stack[0],stack[pick]]=[stack[pick],stack[0]];
+    // Im Dauerbetrieb höchstens zwei Runden für die Zurück-Taste behalten.
+    if (collection.length >= 2*terms.length) {
+      collection.splice(0,terms.length);
+      pos-=terms.length;
+    }
     collection.push(...stack);
   }
-  deal(true);
-  function fit() {
-    const width=screen.clientWidth, height=screen.clientHeight;
-    center.style.fontSize="100px";
-    const fitWidth = 100 * width * .855 / center.getBoundingClientRect().width;
-    center.style.fontSize=Math.min(height*.237, width*.136, fitWidth)+"px";
-  }
-  function auto() {
+
+  function schedule() {
     clearTimeout(timer);
-    if (!paused && !document.hidden && begun) timer=setTimeout(()=>move(1,true),speed);
+    if (!paused && !document.hidden) timer=setTimeout(()=>move(1,true),speed);
   }
-  function finish() {
-    clearTimeout(keystroke);
-    center.style.removeProperty("width");
+  function show(typed=false) {
     const message = collection[pos]+"…";
-    letters=Array.from(message,character=>{
-      const el=document.createElement("span");
-      el.textContent=character;
-      return el;
-    });
-    text.replaceChildren(...letters);
-    text.setAttribute("aria-label",message);
-    lit=-100;
-    screen.classList.remove("typing");
-  }
-  function show(typed) {
-    start=pulse;
-    finish();
-    fit();
-    const current=collection[pos]+"…";
-    if (typed && !paused && !motion.matches) {
-      const full = center.getBoundingClientRect().width;
-      center.style.width=(full+1)+"px";
-      screen.classList.add("typing");
-      const type = n => {
-        if (n>=current.length) { finish(); return; }
-        text.textContent=current.slice(0,n);
-        keystroke=setTimeout(()=>type(n+1),Math.min(43,520/current.length));
-      };
-      type(1);
-    }
-    auto();
+    const n = message.length;
+    // VT323 hat eine Zeichenbreite von 0,4 em. Stern und Cursor belegen 3,01 Zeichen.
+    center.style.setProperty("--fit", (85.5 / ((n+3.01)*.4)) + "vw");
+    line.style.setProperty("--length", n+"ch");
+    line.style.setProperty("--chars", n);
+    line.style.setProperty("--typing", Math.min(43*n,520)+"ms");
+    line.style.setProperty("--steps", n+20);
+    line.style.setProperty("--period", (n+20)*50+"ms");
+    line.classList.toggle("type",typed && !paused);
+    const item = pattern.content.cloneNode(true);
+    item.querySelector(".word").prepend(message);
+    item.querySelector(".beam").dataset.text=message;
+    line.replaceChildren(item);
+    schedule();
   }
   function move(delta,typed=false) {
     if (pos+delta<0) {
-      const last=collection.pop();
-      collection.unshift(last);
+      collection.unshift(collection.pop());
     } else {
       pos+=delta;
-      if (pos===collection.length) deal(false);
+      if (pos===collection.length) deal();
     }
     show(typed);
   }
+  function sync() {
+    screen.classList.toggle("paused",paused || document.hidden);
+    schedule();
+  }
   function pause() {
     paused=!paused;
-    screen.classList.toggle("paused",paused);
-    finish();auto();
+    sync();
   }
   async function fullscreen() {
     try {
@@ -183,14 +137,14 @@
       case " ": pause();break;
       case "arrowleft": case "pageup": move(-1);break;
       case "arrowright": case "pagedown": move(1);break;
-      case "+": case "=": speed=Math.max(1500,speed-500);auto();break;
-      case "-": speed=Math.min(30000,speed+500);auto();break;
-      case "0": speed=4000;auto();break;
+      case "+": case "=": speed=Math.max(1500,speed-500);schedule();break;
+      case "-": speed=Math.min(30000,speed+500);schedule();break;
+      case "0": speed=4000;schedule();break;
       default:return;
     }
     event.preventDefault();
   });
-  document.addEventListener("visibilitychange",()=>{finish();auto()});
-  window.addEventListener("resize",()=>{finish();fit()});
-  document.fonts.ready.then(()=>{begun=true;last=performance.now();show(false)});
+  document.addEventListener("visibilitychange",sync);
+  deal();
+  show();
 })();

@@ -19,8 +19,8 @@ Für den Offline-Betrieb das ZIP entpacken und `index.html` im Browser öffnen. 
 ## Anpassungen
 
 - In [index.html](index.html) stehen der Schriftzug und die Logos.
-- [terminal.css](terminal.css) enthält die Farben, die Scanlines und die Sprünge der Logos.
-- [terminal.js](terminal.js) enthält die Wörter, die Zeitsteuerung und den Stern. Die Datei läuft ohne zusätzliche Bibliotheken.
+- [terminal.css](terminal.css) enthält die Farben, die Scanlines, den Stern, den Schimmer und die Sprünge der Logos.
+- [terminal.js](terminal.js) enthält die Wörter, die Tastatursteuerung und den Wechsel zwischen den Begriffen. Die Datei läuft ohne zusätzliche Bibliotheken.
 
 GitHub Pages veröffentlicht den Stammordner des Branches `main` direkt. Es ist kein Build nötig.
 

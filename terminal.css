@@ -5,96 +5,119 @@
 }
 @font-face {
   font-family: "VT323";
-  src: url("assets/vt323.ttf") format("truetype");
+  src: url("assets/vt323.woff2") format("woff2");
   font-display: block;
 }
 * { box-sizing:border-box }
-html, body { padding:0; margin:0; overflow:hidden; width:100%; height:100%; background:#010503 }
-body { user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-html:fullscreen, html:fullscreen *, html:fullscreen #screen, #screen.idle { cursor:none }
+html, body { padding:0; margin:0; width:100%; height:100%; overflow:hidden; background:#020e07 }
+body { user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+html:fullscreen #screen, #screen.idle { cursor:none }
 #screen {
-  display:block; position:fixed; inset:0; isolation:isolate; overflow:hidden;
-  color:#65ff8a; cursor:pointer;
-  background:radial-gradient(ellipse 75% 69% at 50% 49%, #042010 0%, #021208 45%, #010904 75%, #000402 100%);
-}
-#screen::after {
-  content:""; position:absolute; inset:0; z-index:4; pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.115) 0 1px,transparent 1px 100%);
-  background-size:100% clamp(3px,.36vh,6px);
+  position:fixed; inset:0; overflow:hidden; cursor:pointer;
+  font-family:VT323,"Courier New",monospace; color:#65ff8a;
+  /* Die Scanlines gehören zum statischen Hintergrund. */
+  background:linear-gradient(#011208 0 75%,#010e06 75%) 0 0/100% 4px;
 }
 #center {
   position:absolute; top:48.2%; left:50%; transform:translate(-50%,-50%);
-  font-family:"VT323","Courier New",monospace; font-weight:400;
-  font-variant-ligatures:none; white-space:nowrap; line-height:1;
-  text-rendering:geometricPrecision; letter-spacing:0;
-  display:flex; align-items:baseline; margin:0; padding:0;
-  font-size:min(10vw,21vh);
-  text-shadow:0 0 .025em #90ffa575, 0 0 .095em #20ff5a59, 0 0 .34em #00ff483d;
+  display:flex; align-items:center; white-space:nowrap;
+  font-weight:400; margin:0; line-height:1; font-variant-ligatures:none;
+  font-size:min(23.7vh,13.6vw,var(--fit,10vw));
 }
-#prefix {
-  display:grid; place-items:center; align-self:center;
-  width:1.55ch; margin-right:.50ch; height:1em; flex:none;
-  color:#4bff7a;
-}
-#star {
+
+/* Sechs feste Zellen, deren sichtbarer Ausschnitt alle zwei Sekunden pulsiert. */
+#prefix { width:1.55ch; height:1em; margin-right:.5ch; overflow:hidden; color:#4bff7a }
+#star { display:block; animation:pulse 2s steps(1,end) infinite }
+#star i { display:grid; height:1em; place-items:center; font-style:normal }
+#star i::before {
+  content:attr(data-symbol);
   font-family:"Spinner Symbols","Apple Symbols","Segoe UI Symbol",sans-serif;
-  line-height:1; font-size:.695em; font-variant-emoji:text;
-  transform:translateY(.127em) scale(1.08);
+  font-size:.695em; font-variant-emoji:text;
 }
-#word { position:relative; display:inline-block; }
-#word .shine {
-  color:#d5ffe0;
-  text-shadow:0 0 .025em #bdffcaab,0 0 .11em #52ff83a3,0 0 .34em #00ff485e;
+#star i:nth-child(1)::before { transform:translateY(.158em) }
+#star i:nth-child(2)::before { transform:translateY(.086em) scale(.54) }
+#star i:nth-child(3)::before { transform:translateY(.107em) scale(.67) }
+#star i:nth-child(4)::before { transform:translateY(.136em) scale(.78) }
+#star i:nth-child(5)::before { transform:translateY(.115em) scale(.94) }
+#star i:nth-child(6)::before { transform:translateY(.127em) scale(1.08) }
+/* Schaltpunkte für round(2.5 * (1 - cos(2πt))) bei einer Periode von 2 s. */
+@keyframes pulse {
+  0%,89.76%,100% { transform:translateY(0) }
+  10.24%,81.55% { transform:translateY(-1em) }
+  18.45%,75% { transform:translateY(-2em) }
+  25%,68.45% { transform:translateY(-3em) }
+  31.55%,60.24% { transform:translateY(-4em) }
+  39.76% { transform:translateY(-5em) }
 }
+
+#line { display:flex; align-items:center }
+.word { position:relative; display:block; text-shadow:0 0 .075em #23ff6770 }
+.mask { position:absolute; inset:0; overflow:hidden; pointer-events:none; text-shadow:none }
+/* Ein Fenster von drei Zeichen wandert über eine ruhende helle Textkopie. */
+.beam, .beam::before {
+  display:block;
+  animation:sweep var(--period) steps(var(--steps),end) infinite;
+}
+.beam { width:3ch; overflow:hidden; color:#d5ffe0 }
+.beam::before { content:attr(data-text); animation-name:counter }
+@keyframes sweep {
+  from { transform:translateX(-11ch) }
+  to { transform:translateX(calc(var(--length) + 9ch)) }
+}
+@keyframes counter {
+  from { transform:translateX(11ch) }
+  to { transform:translateX(calc(-1 * var(--length) - 9ch)) }
+}
+.caret {
+  display:block; margin-left:.13ch; width:.83ch; height:.59em;
+  background:#69ff8b; box-shadow:0 0 .065em #38ff6e6e;
+  animation:blink 1.02s steps(1,end) infinite;
+}
+@keyframes blink { 0%,57% {opacity:1} 58%,100% {opacity:.08} }
+.type .word { animation:type var(--typing) steps(var(--chars),end) }
+.type .caret { animation:follow var(--typing) steps(var(--chars),end), blink 1.02s var(--typing) steps(1,end) infinite }
+@keyframes type {
+  from { clip-path:inset(-.12em 100% -.12em -.12em) }
+  to { clip-path:inset(-.12em 0 -.12em -.12em) }
+}
+@keyframes follow {
+  from { transform:translateX(calc(-1 * var(--length))) }
+  to { transform:translateX(0) }
+}
+
 #caption {
   position:absolute; bottom:max(calc(5.1vh + 8.6vmin),env(safe-area-inset-bottom));
   left:50%; transform:translate(-50%,50%);
-  font:400 min(6.6vh,5.25vw) / 1 "VT323","Courier New",monospace;
+  font-size:min(11.4vh,8.4vw); line-height:1;
   letter-spacing:.045em; white-space:nowrap; margin:0;
-  color:#61ea86; text-shadow:0 0 .1em #38ff6e77, 0 0 .34em #11ff5645;
+  color:#65f48c; text-shadow:0 0 .07em #38ff6e60;
 }
-#caret {
-  display:inline-block; margin-left:.13ch; align-self:center;
-  width:.83ch; height:.59em; background-color:#69ff8b;
-  box-shadow:0 0 .085em #38ff6e6e, 0 0 .3em #11ff5645;
-  transform:translateY(.009em); animation:blink 1.02s steps(1,end) infinite;
-}
-#screen.typing #caret { animation:none; }
-@keyframes blink { 0%,57% {opacity:1} 58%,100% {opacity:.08} }
 .logo {
-  --side: min(17.2vmin, 21vw);
-  position:absolute; width:var(--side); height:var(--side);
+  --side:17.2vmin; width:var(--side); height:var(--side); position:absolute;
   bottom:max(5.1vh,env(safe-area-inset-bottom)); display:block;
-  object-fit:contain; pointer-events:none;
-  animation:jump 4.8s linear infinite; transform-origin:50% 100%;
+  pointer-events:none; transform-origin:50% 100%; animation:jump 4.8s linear infinite;
 }
-#burg {
-  left:max(4.5vw,env(safe-area-inset-left));
-  border-radius:50%; mix-blend-mode:screen;
-  filter:url(#green) brightness(1.23) drop-shadow(0 0 .6vmin #28ff5422);
-}
+#burg { left:max(4.5vw,env(safe-area-inset-left)); border-radius:50% }
 #circus {
   width:calc(1.14 * var(--side));height:calc(1.14 * var(--side));
   bottom:max(calc(5.1vh - .07 * var(--side)),env(safe-area-inset-bottom));
   right:max(calc(4.5vw - .07 * var(--side)),env(safe-area-inset-right));
-  mix-blend-mode:screen; filter:contrast(1.22) saturate(1.18);
   animation-delay:-2.4s;
 }
 @keyframes jump {
-  0%,78%,100% {transform:translateY(0); animation-timing-function:ease-in}
-  80% {transform:translateY(0) scale(1.02,.97); animation-timing-function:cubic-bezier(.15,.64,.53,1)}
-  85% {transform:translateY(-8%); animation-timing-function:cubic-bezier(.47,0,.85,.36)}
-  90% {transform:translateY(0) scale(1.02,.97); animation-timing-function:ease-out}
-  93% {transform:translateY(-1.9%); animation-timing-function:ease-in}
-  96% {transform:translateY(0)}
+  0%,80%,96%,100% { transform:translateY(0); animation-timing-function:ease-out }
+  85% { transform:translateY(-8%); animation-timing-function:ease-in }
+  90% { transform:translateY(0); animation-timing-function:ease-out }
+  93% { transform:translateY(-1.9%); animation-timing-function:ease-in }
 }
-#screen.paused * { animation-play-state:paused }
-#screen.paused #caret { animation:none; opacity:1 }
 @media (max-aspect-ratio: 4/5) {
   .logo {--side:21vw;bottom:7vh}
   #burg {left:6.5vw} #circus {right:5vw;bottom:calc(7vh - .07 * var(--side))}
-  #caption {bottom:calc(7vh + 10.5vw);font-size:6.2vw}
+  #caption {bottom:calc(7vh + 10.5vw);font-size:7.3vw}
 }
+#screen.paused *, #screen.paused .beam::before {animation-play-state:paused}
 @media (prefers-reduced-motion:reduce) {
-  .logo, #caret {animation:none}
+  .logo, .type .word, .caret, .type .caret, #star, .beam, .beam::before {animation:none}
+  #star {transform:translateY(-4em)}
+  .mask {display:none}
 }
