@@ -11,15 +11,19 @@ Ein grünes Terminal für die Bonner Hackspaces [Datenburg](https://datenburg.or
 | Klick, `F` oder Eingabetaste | Vollbild ein- oder ausschalten |
 | Leertaste | Animation und Wortwechsel anhalten oder fortsetzen |
 | ← und → | Voriges oder nächstes Wort |
+| ↑ und ↓ | Hauptbegriff nach oben oder unten verschieben |
+| Umschalt + ↑ oder ↓ | Beide Logos und „Bonn @ 40c3“ gemeinsam verschieben |
 | + und − | Wortwechsel beschleunigen oder verlangsamen |
 | 0 | Wieder vier Sekunden pro Wort |
+
+Jeder Schritt verschiebt die gewählte Zeile um ein Prozent der Bildhöhe. Bis zu fünf Schritte je Richtung sind möglich. Ein Neuladen stellt die Ausgangspositionen wieder her.
 
 Für den Offline-Betrieb das ZIP entpacken und `index.html` im Browser öffnen. Die Schriftarten und beide Logos liegen im Ordner `assets`. Die Einstellung „Bewegung reduzieren“ des Betriebssystems schaltet das Hüpfen, das Tippen und den Lichtstreifen aus. Die Wörter wechseln weiter.
 
 ## Anpassungen
 
 - In [index.html](index.html) stehen der Schriftzug und die Logos.
-- [terminal.css](terminal.css) enthält die Farben, die Scanlines, den Stern, den Schimmer und die Sprünge der Logos.
+- [terminal.css](terminal.css) enthält die Farben, die Positionen, den Stern, den Schimmer und die Sprünge der Logos.
 - [terminal.js](terminal.js) enthält die Wörter, die Tastatursteuerung und den Wechsel zwischen den Begriffen. Die Datei läuft ohne zusätzliche Bibliotheken.
 
 GitHub Pages veröffentlicht den Stammordner des Branches `main` direkt. Es ist kein Build nötig.

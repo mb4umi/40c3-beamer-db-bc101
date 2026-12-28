@@ -9,17 +9,18 @@
   font-display: block;
 }
 * { box-sizing:border-box }
-html, body { padding:0; margin:0; width:100%; height:100%; overflow:hidden; background:#020e07 }
+html, body { padding:0; margin:0; width:100%; height:100%; overflow:hidden; background:#011107 }
 body { user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
 html:fullscreen #screen, #screen.idle { cursor:none }
 #screen {
   position:fixed; inset:0; overflow:hidden; cursor:pointer;
   font-family:VT323,"Courier New",monospace; color:#65ff8a;
-  /* Die Scanlines gehören zum statischen Hintergrund. */
-  background:linear-gradient(#011208 0 75%,#010e06 75%) 0 0/100% 4px;
+  /* Mittelpunkte der beiden Zeilen zwischen den Fugen der Projektionswand. */
+  --word-y:calc(30% + var(--word-offset,0%));
+  --footer-y:calc(68% + var(--footer-offset,0%));
 }
 #center {
-  position:absolute; top:48.2%; left:50%; transform:translate(-50%,-50%);
+  position:absolute; top:var(--word-y); left:50%; transform:translate(-50%,-50%);
   display:flex; align-items:center; white-space:nowrap;
   font-weight:400; margin:0; line-height:1; font-variant-ligatures:none;
   font-size:min(23.7vh,13.6vw,var(--fit,10vw));
@@ -86,21 +87,22 @@ html:fullscreen #screen, #screen.idle { cursor:none }
 }
 
 #caption {
-  position:absolute; bottom:max(calc(5.1vh + 8.6vmin),env(safe-area-inset-bottom));
-  left:50%; transform:translate(-50%,50%);
+  position:absolute; top:var(--footer-y);
+  left:50%; transform:translate(-50%,-50%);
   font-size:min(11.4vh,8.4vw); line-height:1;
   letter-spacing:.045em; white-space:nowrap; margin:0;
   color:#65f48c; text-shadow:0 0 .07em #38ff6e60;
 }
 .logo {
-  --side:17.2vmin; width:var(--side); height:var(--side); position:absolute;
-  bottom:max(5.1vh,env(safe-area-inset-bottom)); display:block;
-  pointer-events:none; transform-origin:50% 100%; animation:jump 4.8s linear infinite;
+  --side:min(25vmin,22vw);
+  --size:var(--side);
+  width:var(--size); height:var(--size); position:absolute;
+  top:calc(var(--footer-y) - var(--size) / 2); display:block;
+  pointer-events:none; animation:jump 4.8s linear infinite;
 }
 #burg { left:max(4.5vw,env(safe-area-inset-left)); border-radius:50% }
 #circus {
-  width:calc(1.14 * var(--side));height:calc(1.14 * var(--side));
-  bottom:max(calc(5.1vh - .07 * var(--side)),env(safe-area-inset-bottom));
+  --size:calc(1.14 * var(--side));
   right:max(calc(4.5vw - .07 * var(--side)),env(safe-area-inset-right));
   animation-delay:-2.4s;
 }
@@ -110,10 +112,8 @@ html:fullscreen #screen, #screen.idle { cursor:none }
   90% { transform:translateY(0); animation-timing-function:ease-out }
   93% { transform:translateY(-1.9%); animation-timing-function:ease-in }
 }
-@media (max-aspect-ratio: 4/5) {
-  .logo {--side:21vw;bottom:7vh}
-  #burg {left:6.5vw} #circus {right:5vw;bottom:calc(7vh - .07 * var(--side))}
-  #caption {bottom:calc(7vh + 10.5vw);font-size:7.3vw}
+@media (max-aspect-ratio: 6/5) {
+  #caption {font-size:7.3vw}
 }
 #screen.paused *, #screen.paused .beam::before {animation-play-state:paused}
 @media (prefers-reduced-motion:reduce) {

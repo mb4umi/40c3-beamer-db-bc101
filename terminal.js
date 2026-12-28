@@ -119,6 +119,12 @@
       }
     } catch { /* Auch im Browserfenster bleibt die ganze Fläche nutzbar. */ }
   }
+  // Bei anderer Beamerposition in Schritten von 1 % der Bildhöhe nachjustieren.
+  const offsets = {word:0, footer:0};
+  function nudge(row, step) {
+    offsets[row]=Math.max(-5,Math.min(5,offsets[row]+step));
+    screen.style.setProperty("--"+row+"-offset",offsets[row]+"%");
+  }
   let hideCursor;
   function showCursor() {
     clearTimeout(hideCursor);
@@ -135,6 +141,9 @@
     switch(k) {
       case "f": case "enter": fullscreen();break;
       case " ": pause();break;
+      case "arrowup": case "arrowdown":
+        nudge(event.shiftKey?"footer":"word",k==="arrowup"?-1:1);
+        break;
       case "arrowleft": case "pageup": move(-1);break;
       case "arrowright": case "pagedown": move(1);break;
       case "+": case "=": speed=Math.max(1500,speed-500);schedule();break;
