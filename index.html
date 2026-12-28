@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#010703">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Bonn @ 40c3 · Datenburg × bitcircus101</title>
+<meta name="description" content="200 wechselnde Claude-Code-Begriffe im grünen Retro-Terminal für Datenburg und bitcircus101 aus Bonn.">
+<link rel="icon" href="data:,">
+<!--
+  Beamer 1.1.2 · Stand 2026-12-28 12:12:26+01:00
+  Klick oder F für Vollbild, Leertaste für Pause, Pfeiltasten zum Blättern.
+  + und - steuern die Dauer. 0 stellt den Standard wieder her.
+  187 Wörter aus Claude Code 2.1.330 und 13 frühere Schreibweisen.
+  Bildquellen https://datenburg.org/img/logo.svg und https://bitcircus101.de/images/og-image.jpg
+  VT323 von Peter Hull, Quelle https://github.com/google/fonts/tree/main/ofl/vt323
+  Noto Sans Symbols 2, Quelle https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2
+-->
+<link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <filter id="green" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".08 .18 .06 0 0
+                                         .30 1 .42 0 0
+                                         .08 .38 .16 0 0
+                                         0 0 0 1 0"/>
+  </filter>
+</svg>
+<main id="screen" aria-label="Beamer. Klick oder F für Vollbild, Leertaste für Pause, Pfeiltasten für das nächste oder vorherige Wort.">
+  <h1 id="center"><span id="prefix" aria-hidden="true"><span id="star">✽</span></span><span id="word" lang="en">Discombobulating…</span><span id="caret" aria-hidden="true"></span></h1>
+  <p id="caption">Bonn @ 40c3</p>
+  <img id="burg" class="logo" draggable="false" alt="Datenburg e. V. Bonn" src="assets/datenburg.svg">
+  <img id="circus" class="logo" draggable="false" alt="bitcircus101 Bonn" src="assets/bitcircus101.jpg">
+</main>
+<script src="terminal.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+@font-face {
+  font-family: "Spinner Symbols";
+  src: url("assets/spinner-symbols.ttf") format("truetype");
+  font-display: block;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("assets/vt323.ttf") format("truetype");
+  font-display: block;
+}
+* { box-sizing:border-box }
+html, body { padding:0; margin:0; overflow:hidden; width:100%; height:100%; background:#010503 }
+body { user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+html:fullscreen, html:fullscreen *, html:fullscreen #screen, #screen.idle { cursor:none }
+#screen {
+  display:block; position:fixed; inset:0; isolation:isolate; overflow:hidden;
+  color:#65ff8a; cursor:pointer;
+  background:radial-gradient(ellipse 75% 69% at 50% 49%, #042010 0%, #021208 45%, #010904 75%, #000402 100%);
+}
+#screen::after {
+  content:""; position:absolute; inset:0; z-index:4; pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.115) 0 1px,transparent 1px 100%);
+  background-size:100% clamp(3px,.36vh,6px);
+}
+#center {
+  position:absolute; top:48.2%; left:50%; transform:translate(-50%,-50%);
+  font-family:"VT323","Courier New",monospace; font-weight:400;
+  font-variant-ligatures:none; white-space:nowrap; line-height:1;
+  text-rendering:geometricPrecision; letter-spacing:0;
+  display:flex; align-items:baseline; margin:0; padding:0;
+  font-size:min(10vw,21vh);
+  text-shadow:0 0 .025em #90ffa575, 0 0 .095em #20ff5a59, 0 0 .34em #00ff483d;
+}
+#prefix {
+  display:grid; place-items:center; align-self:center;
+  width:1.55ch; margin-right:.50ch; height:1em; flex:none;
+  color:#4bff7a;
+}
+#star {
+  font-family:"Spinner Symbols","Apple Symbols","Segoe UI Symbol",sans-serif;
+  line-height:1; font-size:.695em; font-variant-emoji:text;
+  transform:translateY(.127em) scale(1.08);
+}
+#word { position:relative; display:inline-block; }
+#word .shine {
+  color:#d5ffe0;
+  text-shadow:0 0 .025em #bdffcaab,0 0 .11em #52ff83a3,0 0 .34em #00ff485e;
+}
+#caption {
+  position:absolute; bottom:max(calc(5.1vh + 8.6vmin),env(safe-area-inset-bottom));
+  left:50%; transform:translate(-50%,50%);
+  font:400 min(6.6vh,5.25vw) / 1 "VT323","Courier New",monospace;
+  letter-spacing:.045em; white-space:nowrap; margin:0;
+  color:#61ea86; text-shadow:0 0 .1em #38ff6e77, 0 0 .34em #11ff5645;
+}
+#caret {
+  display:inline-block; margin-left:.13ch; align-self:center;
+  width:.83ch; height:.59em; background-color:#69ff8b;
+  box-shadow:0 0 .085em #38ff6e6e, 0 0 .3em #11ff5645;
+  transform:translateY(.009em); animation:blink 1.02s steps(1,end) infinite;
+}
+#screen.typing #caret { animation:none; }
+@keyframes blink { 0%,57% {opacity:1} 58%,100% {opacity:.08} }
+.logo {
+  --side: min(17.2vmin, 21vw);
+  position:absolute; width:var(--side); height:var(--side);
+  bottom:max(5.1vh,env(safe-area-inset-bottom)); display:block;
+  object-fit:contain; pointer-events:none;
+  animation:jump 4.8s linear infinite; transform-origin:50% 100%;
+}
+#burg {
+  left:max(4.5vw,env(safe-area-inset-left));
+  border-radius:50%; mix-blend-mode:screen;
+  filter:url(#green) brightness(1.23) drop-shadow(0 0 .6vmin #28ff5422);
+}
+#circus {
+  width:calc(1.14 * var(--side));height:calc(1.14 * var(--side));
+  bottom:max(calc(5.1vh - .07 * var(--side)),env(safe-area-inset-bottom));
+  right:max(calc(4.5vw - .07 * var(--side)),env(safe-area-inset-right));
+  mix-blend-mode:screen; filter:contrast(1.22) saturate(1.18);
+  animation-delay:-2.4s;
+}
+@keyframes jump {
+  0%,78%,100% {transform:translateY(0); animation-timing-function:ease-in}
+  80% {transform:translateY(0) scale(1.02,.97); animation-timing-function:cubic-bezier(.15,.64,.53,1)}
+  85% {transform:translateY(-8%); animation-timing-function:cubic-bezier(.47,0,.85,.36)}
+  90% {transform:translateY(0) scale(1.02,.97); animation-timing-function:ease-out}
+  93% {transform:translateY(-1.9%); animation-timing-function:ease-in}
+  96% {transform:translateY(0)}
+}
+#screen.paused * { animation-play-state:paused }
+#screen.paused #caret { animation:none; opacity:1 }
+@media (max-aspect-ratio: 4/5) {
+  .logo {--side:21vw;bottom:7vh}
+  #burg {left:6.5vw} #circus {right:5vw;bottom:calc(7vh - .07 * var(--side))}
+  #caption {bottom:calc(7vh + 10.5vw);font-size:6.2vw}
+}
+@media (prefers-reduced-motion:reduce) {
+  .logo, #caret {animation:none}
+}
