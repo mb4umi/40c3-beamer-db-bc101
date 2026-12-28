@@ -1,50 +1,7 @@
 (() => {
   "use strict";
-  const terms = [
-    // Claude Code 2.1.330
-    "Accomplishing", "Actioning", "Actualizing", "Architecting", "Baking",
-    "Beaming", "Beboppin'", "Befuddling", "Billowing", "Blanching",
-    "Bloviating", "Boogieing", "Boondoggling", "Booping", "Bootstrapping",
-    "Brewing", "Bunning", "Burrowing", "Calculating", "Caramelizing",
-    "Cascading", "Catapulting", "Cerebrating", "Channeling", "Choreographing",
-    "Churning", "Clauding", "Coalescing", "Cogitating", "Combobulating",
-    "Composing", "Computing", "Concocting", "Considering", "Contemplating",
-    "Cooking", "Crafting", "Creating", "Crunching", "Crystallizing",
-    "Cultivating", "Deciphering", "Deliberating", "Determining", "Dilly-dallying",
-    "Discombobulating", "Doing", "Doodling", "Drizzling", "Ebbing",
-    "Effecting", "Elucidating", "Embellishing", "Enchanting", "Envisioning",
-    "Fermenting", "Fiddle-faddling", "Finagling", "Flambéing", "Flibbertigibbeting",
-    "Flowing", "Flummoxing", "Fluttering", "Forging", "Forming",
-    "Frolicking", "Frosting", "Gallivanting", "Galloping", "Garnishing",
-    "Generating", "Gesticulating", "Germinating", "Gitifying", "Grooving",
-    "Gusting", "Harmonizing", "Hashing", "Hatching", "Herding",
-    "Honking", "Hullaballooing", "Hyperspacing", "Ideating", "Imagining",
-    "Improvising", "Incubating", "Inferring", "Infusing", "Ionizing",
-    "Jitterbugging", "Julienning", "Kerfuffling", "Kneading", "Leavening",
-    "Levitating", "Lollygagging", "Manifesting", "Marinating", "Meandering",
-    "Metamorphosing", "Misting", "Moonwalking", "Moseying", "Mulling",
-    "Mustering", "Nebulizing", "Nesting", "Newspapering", "Noodling",
-    "Nucleating", "Onioning", "Orbiting", "Orchestrating", "Osmosing",
-    "Perambulating", "Percolating", "Perusing", "Philosophizing", "Photosynthesizing",
-    "Polishing", "Pollinating", "Pondering", "Pontificating", "Pouncing",
-    "Precipitating", "Prestidigitating", "Processing", "Proofing", "Propagating",
-    "Puttering", "Puzzling", "Quantumizing", "Razzle-dazzling", "Razzmatazzing",
-    "Recombobulating", "Reticulating", "Roosting", "Ruminating", "Sautéing",
-    "Scampering", "Schlepping", "Scurrying", "Seasoning", "Shenaniganing",
-    "Shimmying", "Simmering", "Skedaddling", "Sketching", "Slithering",
-    "Smooshing", "Sock-hopping", "Spelunking", "Spinning", "Sprouting",
-    "Stewing", "Sublimating", "Swirling", "Swooping", "Symbioting",
-    "Synthesizing", "Tempering", "Thinking", "Thundering", "Tinkering",
-    "Tomfoolering", "Topsy-turvying", "Transfiguring", "Transmogrifying", "Transmuting",
-    "Twisting", "Undulating", "Unfurling", "Unraveling", "Vibing",
-    "Waddling", "Wandering", "Warping", "Whatchamacalliting", "Whirlpooling",
-    "Whirring", "Whisking", "Wibbling", "Working", "Wrangling",
-    "Zesting", "Zigzagging",
-    // Zusätzliche Einträge aus früheren Versionen
-    "Canoodling", "Channelling", "Conjuring", "Divining", "Evaporating",
-    "Hustling", "Musing", "Philosophising", "Scheming", "Shucking",
-    "Sussing", "Unravelling", "Wizarding",
-  ];
+  const wordList = document.getElementById("terms");
+  const terms = wordList.content.textContent.trim().split(/\s*\n\s*/);
   const screen = document.getElementById("screen");
   const center = document.getElementById("center");
   const line = document.getElementById("line");
@@ -58,9 +15,14 @@
       const j = Math.floor(Math.random()*(i+1));
       [stack[i],stack[j]]=[stack[j],stack[i]];
     }
-    const pick = !collection.length ? stack.indexOf("Discombobulating")
-                  : (stack[0]===collection[collection.length-1] ? 1 : 0);
-    [stack[0],stack[pick]]=[stack[pick],stack[0]];
+    // Nur die Originalfassung gibt ein Startwort vor.
+    if (!collection.length) {
+      const first = stack.indexOf(wordList.dataset.first);
+      if (first > 0) [stack[0],stack[first]] = [stack[first],stack[0]];
+    } else if (stack.length > 1 && stack[0] === collection[collection.length-1]) {
+      const next = 1 + Math.floor(Math.random()*(stack.length-1));
+      [stack[0],stack[next]] = [stack[next],stack[0]];
+    }
     // Im Dauerbetrieb höchstens zwei Runden für die Zurück-Taste behalten.
     if (collection.length >= 2*terms.length) {
       collection.splice(0,terms.length);
