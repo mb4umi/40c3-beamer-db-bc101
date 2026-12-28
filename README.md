@@ -2,7 +2,7 @@
 
 [Bonn @ 40c3 starten](https://mb4umi.github.io/40c3-beamer-db-bc101/) · [Original starten](https://mb4umi.github.io/40c3-beamer-db-bc101/original/) · [ZIP für den Offline-Betrieb](https://github.com/mb4umi/40c3-beamer-db-bc101/archive/refs/heads/main.zip)
 
-Ein grünes Terminal für die Bonner Hackspaces [Datenburg](https://datenburg.org/) und [bitcircus101](https://bitcircus101.de/). Auf der Startseite erscheinen die 35 Bonner Begriffe in zufälliger Reihenfolge. Schon der erste Begriff ist zufällig. Unter `/original/` startet die bisherige Liste mit „Discombobulating…“ und enthält alle 200 Claude-Code-Begriffe.
+Ein grünes Terminal für die Bonner Hackspaces [Datenburg](https://datenburg.org/) und [bitcircus101](https://bitcircus101.de/). Auf der Startseite erscheinen die 47 Bonner Begriffe in zufälliger Reihenfolge. Schon der erste Begriff ist zufällig. Unter `/original/` startet die bisherige Liste mit „Discombobulating…“ und enthält alle 200 Claude-Code-Begriffe.
 
 Beide Ansichten wechseln alle vier Sekunden den Begriff. Jeder Eintrag erscheint einmal pro Runde. Danach wird neu gemischt, ohne den letzten Begriff direkt zu wiederholen. Der Stern pulsiert im Zwei-Sekunden-Takt.
 
